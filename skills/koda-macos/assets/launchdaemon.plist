@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Шаблон системного LaunchDaemon.
+    Каталог: /Library/LaunchDaemons/com.example.daemon.plist
+    Владелец: root:wheel, права 644.
+    Демон запускается от root при загрузке до входа пользователя.
+    Не используйте KeepAlive для коротких периодических задач: выберите
+    StartCalendarInterval или StartInterval и уберите KeepAlive.
+    Проверка: plutil -lint /Library/LaunchDaemons/com.example.daemon.plist
+    Загрузка: sudo launchctl bootstrap system /Library/LaunchDaemons/com.example.daemon.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.daemon</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/example-daemon</string>
+        <string>--foreground</string>
+    </array>
+
+    <key>UserName</key>
+    <string>root</string>
+
+    <key>GroupName</key>
+    <string>wheel</string>
+
+    <key>WorkingDirectory</key>
+    <string>/var/run</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Library/Logs/example-daemon.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Library/Logs/example-daemon.err.log</string>
+</dict>
+</plist>
