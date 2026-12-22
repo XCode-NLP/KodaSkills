@@ -1,0 +1,51 @@
+# Unit-тест правил Prometheus.
+# Запуск из каталога assets: promtool test rules promtool-rules-test.yml
+
+rule_files:
+  - alert-rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="app",instance="api:8080"}'
+        values: '1 1 1 0 0 0 0 0 0 0'
+      - series: 'http_requests_total{job="app",service="api",status="500"}'
+        values: '0+30x10'
+      - series: 'http_requests_total{job="app",service="api",status="200"}'
+        values: '0+270x10'
+
+    promql_expr_test:
+      - expr: job:http_requests:rate5m
+        eval_time: 5m
+        exp_samples:
+          - labels: 'job:http_requests:rate5m{job="app",service="api"}'
+            value: 5
+
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ServiceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              team: platform
+              instance: api:8080
+              job: app
+            exp_annotations:
+              summary: "Сервис api:8080 недоступен"
+              description: "Prometheus не может собрать метрики с api:8080 более 2 минут."
+              runbook_url: "https://runbooks.example.com/service-down"
+              dashboard_url: "https://grafana.example.com/d/app-overview"
+
+      - eval_time: 10m
+        alertname: HighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              team: platform
+              service: api
+            exp_annotations:
+              summary: "Доля ошибок 5xx выше 5% в api"
+              description: "Текущее значение: 10%."
+              runbook_url: "https://runbooks.example.com/high-error-rate"

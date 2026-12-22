@@ -1,0 +1,18 @@
+extends:
+  - spectral:oas
+
+rules:
+  operation-operationId: error
+  operation-operationId-unique: error
+  operation-description: error
+  operation-tag-defined: error
+  oas3-api-servers: error
+  info-description: error
+  tag-description: warn
+  no-nullable:
+    description: В OpenAPI 3.1 используй type с null вместо nullable из 3.0.
+    message: "{{path}} — замени nullable на type: [..., null]"
+    given: "$..nullable"
+    severity: error
+    then:
+      function: falsy

@@ -1,0 +1,381 @@
+openapi: 3.1.0
+info:
+  title: Orders API
+  version: 1.0.0
+  description: |
+    Пример HTTP API для заказов: курсорная пагинация, единый формат ошибок
+    по RFC 9457, идемпотентное создание и ограничение частоты запросов.
+  contact:
+    name: API Support
+    url: https://docs.example.com/support
+servers:
+  - url: https://api.example.com/v1
+    description: Продакшен
+tags:
+  - name: orders
+    description: Создание и чтение заказов
+paths:
+  /orders:
+    get:
+      operationId: listOrders
+      tags:
+        - orders
+      summary: Список заказов
+      description: Возвращает страницу заказов с курсорной пагинацией.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: status
+          in: query
+          description: Фильтр по статусу заказа.
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - $ref: '#/components/parameters/Sort'
+      responses:
+        '200':
+          description: Страница заказов
+          headers:
+            RateLimit-Limit:
+              $ref: '#/components/headers/RateLimitLimit'
+            RateLimit-Remaining:
+              $ref: '#/components/headers/RateLimitRemaining'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+              examples:
+                page:
+                  $ref: '#/components/examples/OrderPageExample'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: createOrder
+      tags:
+        - orders
+      summary: Создать заказ
+      description: |
+        Создаёт заказ. Повторный запрос с тем же Idempotency-Key и тем же телом
+        возвращает ранее созданный заказ.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Уникальный ключ идемпотентности запроса (UUID).
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+            examples:
+              create:
+                $ref: '#/components/examples/OrderCreateExample'
+      responses:
+        '201':
+          description: Заказ создан
+          headers:
+            Location:
+              description: Ссылка на созданный заказ.
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      operationId: getOrder
+      tags:
+        - orders
+      summary: Получить заказ
+      description: Возвращает заказ по идентификатору.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Заказ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    delete:
+      operationId: cancelOrder
+      tags:
+        - orders
+      summary: Отменить заказ
+      description: Отменяет заказ, если он ещё не оплачен.
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Заказ отменён
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+  parameters:
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      description: Идентификатор заказа.
+      schema:
+        type: string
+        pattern: '^ord_[a-z0-9]+$'
+    Limit:
+      name: limit
+      in: query
+      description: Размер страницы (максимум 100).
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      description: Непрозрачный курсор следующей страницы.
+      schema:
+        type: string
+    Sort:
+      name: sort
+      in: query
+      description: Поля и направление сортировки, например -createdAt.
+      schema:
+        type: string
+        default: -createdAt
+  headers:
+    RateLimitLimit:
+      description: Максимум запросов в окне.
+      schema:
+        type: integer
+    RateLimitRemaining:
+      description: Остаток запросов в окне.
+      schema:
+        type: integer
+    RetryAfter:
+      description: Через сколько секунд повторить запрос.
+      schema:
+        type: integer
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: Не пройдена аутентификация
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    NotFound:
+      description: Ресурс не найден
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Conflict:
+      description: Конфликт состояния
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ValidationError:
+      description: Ошибка валидации
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblem'
+    TooManyRequests:
+      description: Превышен лимит запросов
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+  schemas:
+    OrderStatus:
+      type: string
+      enum:
+        - pending
+        - paid
+        - cancelled
+    OrderItem:
+      type: object
+      additionalProperties: false
+      required:
+        - sku
+        - quantity
+      properties:
+        sku:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+    OrderCreate:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        comment:
+          type:
+            - string
+            - 'null'
+          maxLength: 500
+    Order:
+      type: object
+      required:
+        - id
+        - status
+        - items
+        - createdAt
+      properties:
+        id:
+          type: string
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        comment:
+          type:
+            - string
+            - 'null'
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+    OrderPage:
+      type: object
+      required:
+        - data
+        - meta
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        meta:
+          type: object
+          required:
+            - hasMore
+          properties:
+            nextCursor:
+              type:
+                - string
+                - 'null'
+            hasMore:
+              type: boolean
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        traceId:
+          type: string
+    ValidationProblem:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                required:
+                  - pointer
+                  - detail
+                properties:
+                  pointer:
+                    type: string
+                  detail:
+                    type: string
+  examples:
+    OrderCreateExample:
+      summary: Заказ из одного товара
+      value:
+        items:
+          - sku: sku_123
+            quantity: 2
+        comment: Доставить после 18:00
+    OrderPageExample:
+      summary: Страница заказов
+      value:
+        data:
+          - id: ord_123
+            status: pending
+            items:
+              - sku: sku_123
+                quantity: 2
+            comment: null
+            createdAt: '2026-01-15T10:00:00Z'
+        meta:
+          nextCursor: null
+          hasMore: false

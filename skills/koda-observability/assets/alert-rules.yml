@@ -1,0 +1,70 @@
+# Пример правил записи и оповещения Prometheus.
+# Проверка: promtool check rules alert-rules.yml
+# Тест: promtool test rules promtool-rules-test.yml
+
+groups:
+  - name: app.rules
+    interval: 30s
+    rules:
+      - record: job:http_requests:rate5m
+        expr: sum by (job, service) (rate(http_requests_total[5m]))
+
+      - record: job:http_request_duration_seconds:p95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (job, service, le) (rate(http_request_duration_seconds_bucket[5m]))
+          )
+
+      - alert: ServiceDown
+        expr: up{job="app"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Сервис {{ $labels.instance }} недоступен"
+          description: "Prometheus не может собрать метрики с {{ $labels.instance }} более 2 минут."
+          runbook_url: "https://runbooks.example.com/service-down"
+          dashboard_url: "https://grafana.example.com/d/app-overview"
+
+      - alert: HighErrorRate
+        expr: |
+          sum by (service) (rate(http_requests_total{status=~"5.."}[5m]))
+          /
+          sum by (service) (rate(http_requests_total[5m]))
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "Доля ошибок 5xx выше 5% в {{ $labels.service }}"
+          description: "Текущее значение: {{ $value | humanizePercentage }}."
+          runbook_url: "https://runbooks.example.com/high-error-rate"
+
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (service, le) (rate(http_request_duration_seconds_bucket[5m]))
+          ) > 0.5
+        for: 10m
+        labels:
+          severity: warning
+          team: platform
+        annotations:
+          summary: "p95 задержки выше 500 мс в {{ $labels.service }}"
+          description: "Текущее значение: {{ $value | humanizeDuration }}."
+          runbook_url: "https://runbooks.example.com/high-latency"
+
+      - alert: MetricMissing
+        expr: absent(up{job="app"})
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+        annotations:
+          summary: "Нет данных о цели job=app"
+          description: "Серия up{job=\"app\"} отсутствует более 5 минут."
+          runbook_url: "https://runbooks.example.com/missing-target"

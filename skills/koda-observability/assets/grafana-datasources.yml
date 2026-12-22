@@ -1,0 +1,60 @@
+# Пример настройки источников данных Grafana через файлы (provisioning).
+# Каталог: /etc/grafana/provisioning/datasources/
+# Секреты подставляй из переменных окружения или файлов секретов.
+
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      httpMethod: POST
+      timeInterval: 15s
+      manageAlerts: true
+    editable: false
+
+  - name: Loki
+    type: loki
+    uid: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      maxLines: 1000
+    editable: false
+
+  - name: Zabbix
+    # Плагин alexanderzobnin-zabbix-app устанавливается заранее.
+    type: alexanderzobnin-zabbix-datasource
+    uid: zabbix
+    access: proxy
+    url: http://zabbix-web:8080/api_jsonrpc.php
+    jsonData:
+      username: "${ZABBIX_API_USER}"
+      trends: true
+      trendsFrom: "7d"
+      trendsRange: "4d"
+      cacheTTL: "1h"
+      alerting: true
+    secureJsonData:
+      password: "${ZABBIX_API_PASSWORD}"
+    editable: false
+
+  - name: PostgreSQL
+    # В старых версиях Grafana тип источника — postgres.
+    type: grafana-postgresql-datasource
+    uid: postgres
+    access: proxy
+    url: postgres:5432
+    user: grafana_ro
+    database: app
+    jsonData:
+      sslmode: require
+      postgresVersion: 1600
+      timescaledb: false
+    secureJsonData:
+      password: "${POSTGRES_GRAFANA_PASSWORD}"
+    editable: false
