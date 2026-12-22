@@ -51,7 +51,7 @@ csrutil status
 - Для периодических задач используй `launchd`, а не `cron`: `StartCalendarInterval` догоняет пропущенные запуски после сна.
 - Подписывай с `--options runtime` и `--timestamp`; не используй `--deep` при подписи (устарел с macOS 13), проверяй вложенный код по порядку.
 - Секреты храни в Keychain, а не в `defaults`, plist, переменных окружения и сценариях.
-- Сценарии командной оболочки пиши по навыку `koda-shell`, проекты Swift, SwiftUI и Xcode — по навыку `koda-swift`; не дублируй их здесь.
+- Сценарии командной оболочки пиши по навыку `koda-shell`, проекты Swift, SwiftUI и Xcode — по навыку `koda-swift`, платформенные задачи iOS — по навыку `koda-ios`; не дублируй их здесь.
 
 Шаблоны: [LaunchAgent](assets/launchagent.plist), [LaunchDaemon](assets/launchdaemon.plist), [entitlements песочницы](assets/app-sandbox.entitlements), [исключения hardened runtime](assets/hardened-runtime.entitlements). Проверочные сценарии: [диагностика](scripts/macos-diagnostics.sh), [проверка подписи](scripts/verify-app-signature.sh).
 
