@@ -1,0 +1,20 @@
+{
+    "scripts": {
+        "cs:check": "php-cs-fixer fix --dry-run --diff",
+        "cs:fix": "php-cs-fixer fix",
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf",
+        "phpstan": "phpstan analyse --memory-limit=512M",
+        "phpmd": "phpmd src text phpmd.xml",
+        "test": "phpunit",
+        "test:coverage": "php -d pcov.enabled=1 -d pcov.directory=src vendor/bin/phpunit --coverage-text",
+        "qa": [
+            "@composer validate --strict",
+            "@composer audit --locked",
+            "@cs:check",
+            "@phpstan",
+            "@phpmd",
+            "@test"
+        ]
+    }
+}

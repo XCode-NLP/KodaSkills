@@ -1,0 +1,29 @@
+example.com {
+    root * /var/www/app/public
+    encode zstd gzip
+
+    php_fastcgi unix//run/php/php8.4-fpm.sock {
+        dial_timeout 5s
+        read_timeout 60s
+        write_timeout 60s
+    }
+
+    file_server
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy strict-origin-when-cross-origin
+        -Server
+        -X-Powered-By
+    }
+
+    request_body {
+        max_size 16MB
+    }
+
+    @dotfiles {
+        path */.*
+        not path /.well-known/*
+    }
+    respond @dotfiles 404
+}
