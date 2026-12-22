@@ -1,0 +1,21 @@
+# Пример configuration.yaml для Zigbee2MQTT. Замени значения на свои.
+mqtt:
+  server: mqtt://192.168.1.10:1883
+  user: zigbee2mqtt
+  password: СЕКРЕТ
+  base_topic: zigbee2mqtt
+
+serial:
+  port: /dev/serial/by-id/usb-ПОРТ_АДАПТЕРА
+  adapter: zstack
+
+frontend:
+  port: 8080
+
+permit_join: false
+
+availability:
+  enabled: true
+
+ota:
+  update_check_interval: 1440

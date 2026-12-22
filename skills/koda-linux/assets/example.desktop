@@ -1,0 +1,37 @@
+# Пример desktop-файла для приложения с графическим интерфейсом.
+# Установка для пользователя:
+#   install -m 644 example.desktop ~/.local/share/applications/example-editor.desktop
+#   update-desktop-database ~/.local/share/applications
+# Проверка:
+#   desktop-file-validate example.desktop
+
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Example Editor
+Name[ru]=Пример редактора
+GenericName=Text Editor
+GenericName[ru]=Текстовый редактор
+Comment=Редактирование текстовых файлов
+Comment[ru]=Редактирование текстовых файлов
+Exec=/usr/local/bin/example-editor %F
+TryExec=/usr/local/bin/example-editor
+Icon=example-editor
+Terminal=false
+Categories=Utility;TextEditor;
+MimeType=text/plain;text/markdown;
+Keywords=editor;text;notepad;
+Keywords[ru]=редактор;текст;блокнот;
+StartupNotify=true
+StartupWMClass=ExampleEditor
+Actions=NewWindow;Preferences;
+
+[Desktop Action NewWindow]
+Name=Новое окно
+Name[en]=New Window
+Exec=/usr/local/bin/example-editor --new-window
+
+[Desktop Action Preferences]
+Name=Настройки
+Name[en]=Preferences
+Exec=/usr/local/bin/example-editor --preferences

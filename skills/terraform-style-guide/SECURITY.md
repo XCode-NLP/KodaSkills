@@ -1,8 +1,3 @@
----
-name: terraform-style-guide-security
-description: "Генерация кода Terraform HCL с соблюдением практик безопасности HashiCorp"
----
-
 # Стиль Terraform — безопасность
 
 Когда генерируешь код, применяй усиление безопасности:

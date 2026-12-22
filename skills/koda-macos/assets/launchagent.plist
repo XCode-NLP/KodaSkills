@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Шаблон пользовательского LaunchAgent.
+    Каталог: ~/Library/LaunchAgents/com.example.agent.plist
+    Владелец: текущий пользователь, права 644.
+    Выберите одно расписание: StartCalendarInterval или StartInterval.
+    Проверка: plutil -lint ~/Library/LaunchAgents/com.example.agent.plist
+    Загрузка: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.agent.plist
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.agent</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/example-agent</string>
+        <string>--config</string>
+        <string>/Users/example/.config/example-agent/config.json</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/example</string>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>LANG</key>
+        <string>en_US.UTF-8</string>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>3</integer>
+        <key>Minute</key>
+        <integer>0</integer>
+    </dict>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>StandardOutPath</key>
+    <string>/Users/example/Library/Logs/example-agent.out.log</string>
+
+    <key>StandardErrorPath</key>
+    <string>/Users/example/Library/Logs/example-agent.err.log</string>
+</dict>
+</plist>

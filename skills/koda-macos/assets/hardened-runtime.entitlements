@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Шаблон исключений hardened runtime.
+    Каждый ключ ослабляет защиту: раскомментируйте только то, что необходимо,
+    и укажите в отчёте, почему исключение нужно. Если исключения не нужны,
+    не передавайте --entitlements при подписи.
+    Проверка: plutil -lint hardened-runtime.entitlements
+-->
+<plist version="1.0">
+<dict>
+    <!-- JIT-компиляция через MAP_JIT (JavaScript-движки, .NET, Java)
+    <key>com.apple.security.cs.allow-jit</key>
+    <true/>
+    -->
+
+    <!-- Исполняемая память без MAP_JIT для устаревших движков
+    <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+    <true/>
+    -->
+
+    <!-- Переменные DYLD_*; в релизе обычно не требуется
+    <key>com.apple.security.cs.allow-dyld-environment-variables</key>
+    <true/>
+    -->
+
+    <!-- Загрузка плагинов и библиотек, подписанных другим Team ID
+    <key>com.apple.security.cs.disable-library-validation</key>
+    <true/>
+    -->
+
+    <!-- Отладчик, прикрепляющийся к процессам
+    <key>com.apple.security.cs.debugger</key>
+    <true/>
+    -->
+
+    <!-- Отправка AppleEvents другим приложениям
+    <key>com.apple.security.automation.apple-events</key>
+    <true/>
+    -->
+
+    <!-- В релизной подписи get-task-allow должен отсутствовать или быть false.
+    <key>com.apple.security.get-task-allow</key>
+    <false/>
+    -->
+</dict>
+</plist>

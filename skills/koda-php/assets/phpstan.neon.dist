@@ -1,0 +1,12 @@
+# Раскомментируй после генерации baseline для унаследованного кода:
+# includes:
+#     - phpstan-baseline.neon
+
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    tmpDir: var/cache/phpstan
+    treatPhpDocTypesAsCertain: false
+    reportUnmatchedIgnoredErrors: true

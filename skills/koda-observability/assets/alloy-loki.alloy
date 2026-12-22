@@ -1,0 +1,51 @@
+// Пример отправки журналов в Loki через Grafana Alloy.
+// Подставь формат своих журналов и проверь имена компонентов в документации своей версии Alloy.
+
+logging {
+  level  = "info"
+  format = "logfmt"
+}
+
+local.file_match "app_logs" {
+  path_targets = [
+    {
+      "__path__" = "/var/log/app/*.log",
+      "service"  = "api",
+      "env"      = "production",
+    },
+  ]
+}
+
+loki.source.file "app_logs" {
+  targets    = local.file_match.app_logs.targets
+  forward_to = [loki.process.app_logs.receiver]
+}
+
+loki.process "app_logs" {
+  forward_to = [loki.write.local.receiver]
+
+  stage.json {
+    expressions = {
+      level     = "level",
+      trace_id  = "trace_id",
+      timestamp = "timestamp",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+
+  stage.timestamp {
+    source = "timestamp"
+    format = "RFC3339Nano"
+  }
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

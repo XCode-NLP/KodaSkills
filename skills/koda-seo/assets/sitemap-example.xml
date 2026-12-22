@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Пример карты сайта. Указывай только канонические страницы с ответом 200 и без noindex. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://example.com/</loc>
+        <lastmod>2026-02-01</lastmod>
+    </url>
+    <url>
+        <loc>https://example.com/catalog/jackets/</loc>
+        <lastmod>2026-02-01</lastmod>
+    </url>
+    <url>
+        <loc>https://example.com/blog/winter-jacket/</loc>
+        <lastmod>2026-02-01</lastmod>
+    </url>
+</urlset>

@@ -1,0 +1,79 @@
+# Пример конфигурации Alertmanager.
+# Проверка: amtool check-config alertmanager.yml
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'alerts@example.com'
+  smtp_auth_username: 'alerts@example.com'
+  smtp_auth_password_file: '/etc/alertmanager/secrets/smtp_password'
+  smtp_require_tls: true
+
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+route:
+  receiver: 'default-chat'
+  group_by: ['alertname', 'service', 'environment']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    - matchers:
+        - severity="critical"
+      receiver: 'oncall-pager'
+      group_wait: 10s
+      repeat_interval: 1h
+      continue: true
+    - matchers:
+        - severity="warning"
+      receiver: 'team-chat'
+      repeat_interval: 12h
+    - matchers:
+        - team="database"
+      receiver: 'database-team'
+
+receivers:
+  - name: 'default-chat'
+    webhook_configs:
+      - url: 'http://chat-bridge.example.com/hooks/alerts'
+        send_resolved: true
+
+  - name: 'team-chat'
+    webhook_configs:
+      - url: 'http://chat-bridge.example.com/hooks/warnings'
+        send_resolved: true
+
+  - name: 'oncall-pager'
+    webhook_configs:
+      - url: 'http://pager-bridge.example.com/alert'
+        send_resolved: true
+
+  - name: 'database-team'
+    email_configs:
+      - to: 'dba@example.com'
+        send_resolved: true
+
+inhibit_rules:
+  # Пока кластер лежит, не шумим оповещениями об отдельных экземплярах.
+  - source_matchers:
+      - alertname="ClusterDown"
+    target_matchers:
+      - severity=~"warning|critical"
+    equal: ['cluster']
+
+  # Критичное оповещение подавляет предупреждение по тому же сервису.
+  - source_matchers:
+      - severity="critical"
+    target_matchers:
+      - severity="warning"
+    equal: ['alertname', 'service', 'environment']
+
+time_intervals:
+  - name: 'business-hours'
+    time_intervals:
+      - times:
+          - start_time: '09:00'
+            end_time: '18:00'
+        weekdays: ['monday:friday']
+        location: 'Europe/Moscow'

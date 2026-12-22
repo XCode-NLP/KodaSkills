@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+    Шаблон entitlements для App Sandbox.
+    Оставьте только те права, которые действительно нужны приложению.
+    Проверка: plutil -lint app-sandbox.entitlements
+    Подпись: codesign --force --sign "Developer ID Application: ..." \
+        --options runtime --timestamp --entitlements app-sandbox.entitlements App.app
+-->
+<plist version="1.0">
+<dict>
+    <key>com.apple.security.app-sandbox</key>
+    <true/>
+
+    <!-- Доступ к файлам, выбранным пользователем через NSOpenPanel/NSSavePanel -->
+    <key>com.apple.security.files.user-selected.read-write</key>
+    <true/>
+
+    <!-- Исходящие сетевые соединения; добавьте network.server только при необходимости -->
+    <key>com.apple.security.network.client</key>
+    <true/>
+
+    <!-- Раскомментируйте только нужные устройства и данные:
+    <key>com.apple.security.device.camera</key>
+    <true/>
+    <key>com.apple.security.device.audio-input</key>
+    <true/>
+    <key>com.apple.security.files.downloads.read-write</key>
+    <true/>
+    -->
+</dict>
+</plist>
