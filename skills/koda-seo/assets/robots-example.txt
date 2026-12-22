@@ -1,0 +1,25 @@
+# Пример robots.txt для сайта https://example.com
+# Перед применением сверь синтаксис с документацией Яндекса и Google.
+
+User-agent: Yandex
+Disallow: /admin/
+Disallow: /search
+Disallow: /cart/
+Allow: /admin/public/
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content /articles/
+Sitemap: https://example.com/sitemap.xml
+
+User-agent: Googlebot
+Disallow: /admin/
+Disallow: /search
+Disallow: /cart/
+
+User-agent: *
+Disallow: /admin/
+Disallow: /search
+Disallow: /cart/
+Sitemap: https://example.com/sitemap.xml
+
+# Clean-param поддерживает только Яндекс. Для Google управляй дублями через canonical.
+# Если для Яндекса задана отдельная секция, секция User-agent: * для него не действует.
+# Не закрывай в robots.txt страницы, которые нужно исключить из выдачи: используй noindex.

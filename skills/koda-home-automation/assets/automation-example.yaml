@@ -1,0 +1,29 @@
+# Пример автоматизации Home Assistant: свет по движению с учётом освещённости.
+automation:
+  - id: hall_light_motion
+    alias: Свет в коридоре по движению
+    description: Включает свет при движении в темноте и выключает через 2 минуты.
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.hall_motion
+        to: "on"
+    conditions:
+      - condition: numeric_state
+        entity_id: sensor.hall_illuminance
+        below: 30
+      - condition: state
+        entity_id: input_boolean.hall_auto_light
+        state: "on"
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.hall
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: binary_sensor.hall_motion
+            to: "off"
+            for: "00:02:00"
+      - action: light.turn_off
+        target:
+          entity_id: light.hall
